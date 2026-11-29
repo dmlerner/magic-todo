@@ -2194,7 +2194,7 @@ What is worth a tap on the wrist, and nothing else (design-v3 section 5): jobs w
 ## Sharing on GitHub (`tools/export_shareable.py`, `tools/share_invite.py`; todo nq0d)
 
 The repo itself never goes to GitHub: its history and docs hold personal details. What goes out is a
-scrubbed snapshot in its own repo, private repo `you/magic-todo`, shared by invite.
+scrubbed snapshot in its own repo, public repo `you/magic-todo` (private 2026-11-28, made public at Alex's word the same day).
 
 - `venv/bin/python tools/export_shareable.py -m "what changed" --push` writes the committed tree
   (`sl cat -r .`, so uncommitted work stays home) to `~/.local/share/magic-todo/github-export`, drops
@@ -2206,6 +2206,7 @@ scrubbed snapshot in its own repo, private repo `you/magic-todo`, shared by invi
 - `REPLACE` matches substrings, not words, so identifiers (`needs_alex`, `askAlex`) change together
   with strings; the export's own `pytest` passes after the swap. A new personal word in code or docs:
   add a `REPLACE` pair and a `FORBIDDEN` pattern, rerun.
-- `venv/bin/python tools/share_invite.py add GITHUB_USER` (read-only; `--write` to let them push),
+- Anyone can read and clone it: `git clone https://github.com/you/magic-todo.git`. To let someone push:
+  `venv/bin/python tools/share_invite.py add --write GITHUB_USER`
   `list`, `remove USER`. Uses the token in `~/.git-credentials`.
 - The export adds `README-FIRST.md` for friends: what it is and how to start it.
