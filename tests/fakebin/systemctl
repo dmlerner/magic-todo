@@ -1,0 +1,21 @@
+#!/bin/sh
+# Stand-in for systemctl (and, through ./systemd-run, systemd-run) on every test's PATH (tests/conftest.py).
+# A test must never reach Alex's live user units (MTD-82uegb: `todo job pause --all` in
+# test_jobs.py stopped every live todo-job-* timer and a running job, through the real binary).
+# Queries answer "nothing is running"; anything that would change a unit fails, and is written
+# to $MAGICTODO_TEST_SYSTEMD_LOG so the test fails at teardown unless it stubbed the call.
+name=${FAKE_SYSTEMD_NAME:-systemctl}
+if [ "$name" = systemctl ]; then
+    verb=""
+    for a in "$@"; do
+        case "$a" in -*) ;; *) verb="$a"; break ;; esac
+    done
+    case "$verb" in
+        show) case " $* " in *" ActiveState "*"--value "*) echo inactive ;; esac; exit 0 ;;
+        list-units|list-timers|list-unit-files|show|status|cat) exit 0 ;;
+        is-active|is-enabled|is-failed) echo inactive; exit 3 ;;
+    esac
+fi
+[ -n "$MAGICTODO_TEST_SYSTEMD_LOG" ] && echo "$name $*" >> "$MAGICTODO_TEST_SYSTEMD_LOG"
+echo "tests/fakebin/$name: a test tried to run '$name $*' on the live systemd; stub it" >&2
+exit 1

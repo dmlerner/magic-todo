@@ -1,0 +1,14 @@
+[Unit]
+Description=magic to-do: run a todo-dispatch poll as soon as a task changes
+
+# Every committed task transaction (store.py) rewrites ~/.local/share/magic-todo/todo.changed
+# after its COMMIT, so assigning a task to Claude starts the poll at once instead of waiting
+# for the 2-minute timer, which stays as the backstop. Changes to the runs table alone do not
+# touch it, so a poll never triggers itself. A poll that finds nothing to do takes well under
+# a second.
+[Path]
+PathChanged=%h/.local/share/magic-todo/todo.changed
+Unit=todo-dispatch.service
+
+[Install]
+WantedBy=default.target

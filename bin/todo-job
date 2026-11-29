@@ -1,0 +1,105 @@
+#!/bin/sh
+# Shell shim for cron lines (design doc, "Fail open"). Plain sh, no Python of its own: a magic-todo
+# bug must not stop a scraper, and must be noticed.
+#   todo-job wrap NAME -- CMD ...   run CMD, report after, exit with CMD's code (75 if paused: CMD not run)
+#   todo-job run NAME ...           the runner (`todo job run`); exit 0 done/needs-alex, else 75
+#   todo-job report|check|trip NAME ...  pass through to `todo job`; never fails the caller
+#   todo-job paused                 exit 0 if `todo job pause --all` is in force, else 1
+# A `todo job` call that fails is tried again (sqlite busy, a module mid-edit, a slow start: todo fj7m);
+# one that still fails appends a line to jobs/registry-error.log (time, job, subcommand, exit code, the
+# end of its stderr) and touches jobs/registry-error. A later success of the same job touches
+# jobs/ok/NAME, which tells ~/bin/todo-jobs-alive the failure has healed (no manual rm needed).
+# Overrides for tests: MAGICTODO_JOBS_PAUSED (flag file), MAGICTODO_JOBS_DIR (holds registry-error),
+# MAGICTODO_JOB_RETRY_SLEEP (seconds to wait before each retry, default "3 10": three tries in all).
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+paused=${MAGICTODO_JOBS_PAUSED:-$HOME/.config/magic-todo/jobs.paused}
+jobsdir=${MAGICTODO_JOBS_DIR:-$HOME/.local/share/magic-todo/jobs}
+retry_sleep=${MAGICTODO_JOB_RETRY_SLEEP-3 10}
+# err JOB SUBCMD RC DETAIL: one tab-separated line in registry-error.log, then touch registry-error.
+err() {
+    /bin/mkdir -p "$jobsdir" 2>/dev/null
+    detail=$(printf '%s' "$4" | /usr/bin/tr '\t\n\r' '   ' | /usr/bin/cut -c1-600)
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(/bin/date +%s)" "$(/bin/date -Is)" "$1" "$2" "$3" "$detail" \
+        >> "$jobsdir/registry-error.log" 2>/dev/null
+    /usr/bin/touch "$jobsdir/registry-error" 2>/dev/null
+}
+# ok JOB: the job's last call into magic-todo worked. Written only while an error is on record.
+ok() {
+    [ -e "$jobsdir/registry-error" ] || [ -e "$jobsdir/registry-error.log" ] || return 0
+    /bin/mkdir -p "$jobsdir/ok" 2>/dev/null && /usr/bin/touch "$jobsdir/ok/$1" 2>/dev/null
+    return 0
+}
+# todo_job SUBCMD NAME ARGS...: quiet, time-limited, retried; a failure only marks registry-error.
+# Its variables are j_*: sh has no locals, and wrap still needs its own rc.
+todo_job() {
+    j_sub=$1 j_name=${2:-}
+    j_errf=$(/bin/mktemp "${TMPDIR:-/tmp}/todo-job.XXXXXX" 2>/dev/null) || j_errf=/dev/null
+    j_tries=0
+    while :; do
+        j_tries=$((j_tries + 1))
+        /usr/bin/timeout 60 "$root/bin/todo" job "$@" >/dev/null 2>"$j_errf"
+        j_rc=$?
+        [ $j_rc -eq 0 ] && break
+        [ $j_rc -eq 2 ] && break              # argparse usage error: trying again cannot help
+        j_wait=$(echo $retry_sleep | /usr/bin/cut -d' ' -f$j_tries -s)
+        [ $j_tries -eq 1 ] && [ -n "$retry_sleep" ] && [ -z "$j_wait" ] && j_wait=$retry_sleep   # a single number
+        [ -z "$j_wait" ] && break
+        /bin/sleep "$j_wait"
+    done
+    if [ $j_rc -eq 0 ]; then
+        ok "$j_name"
+    else
+        j_msg=$(/usr/bin/tail -n 5 "$j_errf" 2>/dev/null)
+        [ $j_rc -eq 124 ] && j_msg="timed out after 60 s. $j_msg"
+        err "$j_name" "$j_sub" "$j_rc" "after $j_tries tries: $j_msg"
+    fi
+    [ "$j_errf" = /dev/null ] || /bin/rm -f "$j_errf"
+    return $j_rc
+}
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case $cmd in
+wrap)
+    name=${1:-}
+    [ $# -gt 0 ] && shift
+    [ "${1:-}" = "--" ] && shift
+    if [ -z "$name" ] || [ $# -eq 0 ]; then echo "usage: todo-job wrap NAME -- CMD ..." >&2; exit 2; fi
+    [ -e "$paused" ] && exit 75
+    MAGICTODO_JOB=$name
+    export MAGICTODO_JOB
+    "$@"
+    rc=$?
+    if [ $rc -eq 0 ]; then outcome=done; else outcome=failed; fi
+    todo_job report "$name" --outcome "$outcome" --summary "wrapped command exited $rc"
+    exit $rc
+    ;;
+run)
+    # The runner blocks until the session ends (no time limit here: the unit has RuntimeMaxSec) and
+    # prints Claude's final text. 0 done/needs-alex, 75 skipped/blocked/failed; anything else is a
+    # magic-todo fault: registry-error, and 75 so the caller just tries again next time. Not retried
+    # (it starts a Claude session); its stderr stays live for the unit's journal, so the log line
+    # points there.
+    [ -e "$paused" ] && exit 75
+    if [ -z "${1:-}" ]; then echo "usage: todo-job run NAME [--reason ...] [--prompt-file F] [--model M]" >&2; exit 2; fi
+    "$root/bin/todo" job run "$@"
+    rc=$?
+    case $rc in 0|75) ok "$1"; exit $rc ;; esac
+    echo "todo-job run: todo job run exited $rc" >&2
+    where="stderr went to the caller"
+    [ -n "${INVOCATION_ID:-}" ] && where="stderr: journalctl --user _SYSTEMD_INVOCATION_ID=$INVOCATION_ID"
+    err "$1" run "$rc" "todo job run exited $rc; $where"
+    exit 75
+    ;;
+report|check|trip)
+    todo_job "$cmd" "$@"
+    exit 0
+    ;;
+paused)
+    [ -e "$paused" ]
+    exit $?
+    ;;
+*)
+    echo "usage: todo-job wrap NAME -- CMD ... | run NAME ... | report|check|trip NAME ... | paused" >&2
+    exit 2
+    ;;
+esac

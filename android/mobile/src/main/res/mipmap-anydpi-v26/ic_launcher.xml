@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The web app's icon (lime ring and tick on black), from web2/public/icons/icon-maskable-512.png. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/black" />
+    <foreground android:drawable="@drawable/ic_launcher_fg_inset" />
+</adaptive-icon>

@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-nl: see magictodo/nl.py and docs/voice.md. Runs in this project's venv.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -c 'import sys; from magictodo.nl import main; sys.exit(main())' "$@"

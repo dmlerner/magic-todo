@@ -1,0 +1,9 @@
+[Unit]
+Description=magic to-do: sync the Housekeeper list Google Keep note (todo-keep)
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-keep
+TimeoutStartSec=5min

@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-dispatch: run tasks assigned to Claude as claude -p sessions. See magictodo/dispatch.py.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.dispatch "$@"

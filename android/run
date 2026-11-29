@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# android/run: build, test and install the Android app without putting Gradle output in Google Drive.
+#
+# Gradle's build directories (-PbuildRoot, see build.gradle.kts) and project cache (--project-cache-dir)
+# live in $BUILD (default ~/.local/share/magic-todo/android-build/); Insync never sees them.
+#
+#   android/run build                 release APK (debug-signed, like noisedose): prints its path
+#   android/run test                  :core unit tests against a temp bin/todo-server (never the live data)
+#   android/run install-phone         install on the Pixel 8 by serial, hand it the server URLs and token, open it,
+#                                     screenshot, re-lock (exit 3 if the phone is not on adb)
+#   android/run server start|stop|url temp seeded server for the emulator (MAGICTODO_DATA in $BUILD/tmp-server)
+#   android/run emulator start|stop   headless MagicTodo_API34 (a Pixel 8, API 34; made with avdmanager) (-no-window -no-audio)
+#   android/run install-emulator      install on the emulator, adb-reverse the temp server, configure and open
+#   android/run shot NAME             screenshot of the running emulator into $BUILD/shots/NAME.png
+#   android/run shots                 install-emulator, then screenshots of Today, a task page and the capture sheet
+#   android/run wear-emulator start|stop   headless round Wear AVD (WearOS_Large_450) (-no-window -no-audio)
+#   android/run install-wear-emulator install :wear on it, open the settings
+#   android/run wear-shot NAME        screenshot of the Wear emulator into $BUILD/shots/NAME.png
+#   android/run install-watch         connect-watch's connect.sh, installRelease of :wear on the Pixel Watch by serial
+#                                     (exit 3 if the watch is not on adb); re-lock: unlock.sh watch --lock
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$HERE")"
+BUILD="${MTD_ANDROID_BUILD:-$HOME/.local/share/magic-todo/android-build}"
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+export PATH="$SDK/platform-tools:$PATH"
+UNLOCK="/home/you/Drive/life/devtools/wear/noisedose/tools/unlock.sh"
+PKG=com.magictodo
+CUR="$BUILD/tmp-server.current"   # names the temp server dir; a fresh one per start
+TMP="$(cat "$CUR" 2>/dev/null || echo "$BUILD/tmp-server")"
+WEAR_AVD="${MTD_WEAR_AVD:-WearOS_Large_450}"   # round, 454 px, API 34
+EMU_AVD="${MTD_AVD:-MagicTodo_API34}"   # API 34 image: Pixel_Phone (API 30) has WebView 83, too old for the app
+
+gradle() {
+  mkdir -p "$BUILD"
+  # local.properties (sdk.dir) is machine-local and ignored; ANDROID_HOME covers it.
+  (cd "$HERE" && ./gradlew --project-cache-dir "$BUILD/project-cache" -PbuildRoot="$BUILD" -Pkotlin.project.persistent.dir="$BUILD/kotlin" "$@")
+}
+
+# serial of the running Wear emulator (an emulator whose characteristics say watch), if any
+wear_emu() {
+  for e in $(adb devices | awk '/^emulator-.*device$/{print $1}'); do
+    adb -s "$e" shell getprop ro.build.characteristics 2>/dev/null | grep -q watch && { echo "$e"; return; }
+  done
+}
+
+free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
+
+server_env() {
+  export MAGICTODO_DATA="$TMP/data" MAGICTODO_CONFIG="$TMP/cfg" MAGICTODO_STATE="$TMP/state" \
+         MAGICTODO_LIFE="$TMP/life" MAGICTODO_JOBS_PAUSED="$TMP/jobs.paused" MAGICTODO_UNIT_DIR="$TMP/units" \
+         MAGICTODO_SYSTEMCTL=true
+  export PATH="$ROOT/tests/fakebin:$PATH"
+}
+
+server_start() {
+  [ -f "$TMP/pid" ] && kill -0 "$(cat "$TMP/pid")" 2>/dev/null && { echo "server already up: $(cat "$TMP/url")"; return; }
+  mkdir -p "$BUILD"; TMP="$(mktemp -d "$BUILD/tmp-server-XXXXXX")"; echo "$TMP" >"$CUR"
+  mkdir -p "$TMP/life" "$TMP/cfg"
+  ( server_env
+    todo() { "$ROOT/bin/todo" "$@" >/dev/null; }
+    todo add "Clean toilets" --every 3w --due 2026-11-01 --list house
+    todo add "Water plants" --every 1w --due today --list house
+    todo add "Things to polish" --due 2026-11-12
+    todo add "the widgets" --parent "Things to polish"
+    todo add "ZZ test android tick me" --due today
+    port=$(free_port)
+    nohup "$ROOT/bin/todo-server" --host 127.0.0.1 --port "$port" >"$TMP/server.log" 2>&1 &
+    echo $! >"$TMP/pid"; echo "http://127.0.0.1:$port" >"$TMP/url"
+    for _ in $(seq 100); do python3 -c "import socket; socket.create_connection(('127.0.0.1',$port),0.2)" 2>/dev/null && break; sleep 0.1; done )
+  echo "server: $(cat "$TMP/url")"
+}
+
+server_stop() {
+  if [ -f "$TMP/pid" ]; then
+    kill "$(cat "$TMP/pid")" 2>/dev/null || true
+    # a fresh seeded dir is made on the next start; this one is throwaway
+    python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$TMP"
+    rm -f "$CUR"
+  fi
+}
+
+cmd="${1:-build}"; shift || true
+case "$cmd" in
+  build)
+    gradle :mobile:assembleRelease :wear:assembleRelease
+    echo "APK: $BUILD/out/mobile/outputs/apk/release/mobile-release.apk" ;;
+
+  test)
+    server_start
+    trap server_stop EXIT
+    export MTD_TEST_SERVER="$(cat "$TMP/url")" MTD_TEST_TOKEN="$(cat "$TMP/cfg/token")"
+    gradle :core:test --rerun-tasks ;;
+
+  server)
+    case "${1:-}" in
+      start) server_start ;;
+      stop) server_stop ;;
+      url) cat "$TMP/url" ;;
+      *) sed -n '2,20p' "$0"; exit 2 ;;
+    esac ;;
+
+  emulator)
+    case "${1:-}" in
+      start)
+        adb devices | grep -q '^emulator-' && { echo "an emulator is already up"; exit 0; }
+        nohup "$SDK/emulator/emulator" -avd "$EMU_AVD" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
+          >"$BUILD/emulator.log" 2>&1 &
+        echo $! >"$BUILD/emulator.pid"
+        # several devices are on adb: never a bare `adb wait-for-device`
+        until adb devices | grep -q '^emulator-.*device$'; do sleep 2; done
+        until [ "$(adb -s "$(adb devices | awk '/^emulator-/{print $1; exit}')" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+        echo "emulator up: $(adb devices | awk '/^emulator-/{print $1; exit}')" ;;
+      stop)
+        E=$(adb devices | awk '/^emulator-/{print $1; exit}')
+        [ -n "$E" ] && adb -s "$E" emu kill || true
+        rm -f "$BUILD/emulator.pid" ;;
+      *) sed -n '2,20p' "$0"; exit 2 ;;
+    esac ;;
+
+  install-emulator)
+    E=$(adb devices | awk '/^emulator-/{print $1; exit}'); [ -n "$E" ] || { echo "no emulator: android/run emulator start" >&2; exit 3; }
+    server_start
+    port="$(cut -d: -f3 "$TMP/url")"
+    ANDROID_SERIAL="$E" gradle :mobile:installRelease
+    adb -s "$E" shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true   # our own permission: outbox notices
+    # localhost on the emulator is a secure context (the service worker runs); the temp server sees loopback.
+    adb -s "$E" reverse "tcp:$port" "tcp:$port"
+    adb -s "$E" shell am start -W -n $PKG/.MainActivity -a com.magictodo.CONFIGURE \
+      --es tailnet_url "http://localhost:$port" --es lan_url "http://10.0.2.2:$port" --es token "$(cat "$TMP/cfg/token")" >/dev/null
+    sleep 1
+    adb -s "$E" shell am force-stop $PKG
+    adb -s "$E" shell am start -n $PKG/.MainActivity >/dev/null
+    echo "installed on $E, server http://localhost:$port" ;;
+
+  shot)
+    E=$(adb devices | awk '/^emulator-/{print $1; exit}')
+    mkdir -p "$BUILD/shots"
+    adb -s "$E" exec-out screencap -p >"$BUILD/shots/${1:?name}.png"
+    echo "$BUILD/shots/$1.png" ;;
+
+  shots)
+    "$0" install-emulator
+    sleep 6
+    "$0" shot emulator-today ;;
+
+  wear-emulator)
+    case "${1:-}" in
+      start)
+        [ -n "$(wear_emu)" ] && { echo "wear emulator already up: $(wear_emu)"; exit 0; }
+        mkdir -p "$BUILD"
+        nohup "$SDK/emulator/emulator" -avd "$WEAR_AVD" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
+          >"$BUILD/wear-emulator.log" 2>&1 &
+        echo $! >"$BUILD/wear-emulator.pid"
+        for _ in $(seq 150); do [ -n "$(wear_emu)" ] && break; sleep 2; done
+        E="$(wear_emu)"; [ -n "$E" ] || { echo "wear emulator did not come up" >&2; exit 1; }
+        until [ "$(adb -s "$E" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+        echo "wear emulator up: $E" ;;
+      stop)
+        E="$(wear_emu)"
+        [ -n "$E" ] && adb -s "$E" emu kill || true
+        rm -f "$BUILD/wear-emulator.pid" ;;
+      *) sed -n '2,20p' "$0"; exit 2 ;;
+    esac ;;
+
+  install-wear-emulator)
+    E="$(wear_emu)"; [ -n "$E" ] || { echo "no wear emulator: android/run wear-emulator start" >&2; exit 3; }
+    ANDROID_SERIAL="$E" gradle :wear:installRelease
+    adb -s "$E" shell am start -n $PKG/com.magictodo.wear.SettingsActivity >/dev/null
+    echo "installed on $E" ;;
+
+  wear-shot)
+    E="$(wear_emu)"; [ -n "$E" ] || { echo "no wear emulator" >&2; exit 3; }
+    mkdir -p "$BUILD/shots"
+    adb -s "$E" exec-out screencap -p >"$BUILD/shots/${1:?name}.png"
+    echo "$BUILD/shots/$1.png" ;;
+
+  install-watch)
+    # connect-watch's connect.sh finds the changing port; target by serial (installRelease, not debug: debuggable apps are slow here).
+    S=$("$HOME/.claude/skills/connect-watch/connect.sh") || { echo "watch is not on adb (connect.sh exit $?)" >&2; exit 3; }
+    ANDROID_SERIAL="$S" gradle :wear:installRelease
+    adb -s "$S" shell am start -n $PKG/com.magictodo.wear.SettingsActivity >/dev/null
+    echo "installed on $S (re-lock when done: $UNLOCK watch --lock)" ;;
+
+  install-phone)
+    # Target by serial (wireless adb adds a suffix): noisedose docs/plan.md section 5.
+    S=$(adb devices | awk '/39151FDJH00E6S/ && $2=="device"{print $1; exit}')
+    [ -n "$S" ] || { echo "phone (39151FDJH00E6S) is not on adb" >&2; exit 3; }
+    gradle_serial() { ANDROID_SERIAL="$S" gradle "$@"; }
+    "$UNLOCK" phone || true
+    gradle_serial :mobile:installRelease
+    adb -s "$S" shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+    adb -s "$S" shell am start -W -n $PKG/.MainActivity -a com.magictodo.CONFIGURE \
+      --es tailnet_url "https://desktop.example.ts.net:8445" --es lan_url "http://192.168.1.40:8377" \
+      --es token "$(cat "$HOME/.config/magic-todo/token")" >/dev/null
+    sleep 1
+    adb -s "$S" shell am force-stop $PKG
+    adb -s "$S" shell am start -n $PKG/.MainActivity >/dev/null
+    sleep 8
+    mkdir -p "$BUILD/shots"
+    adb -s "$S" exec-out screencap -p >"$BUILD/shots/phone.png"
+    echo "screenshot: $BUILD/shots/phone.png (look at it, then re-lock: $UNLOCK phone --lock)" ;;
+
+  *) sed -n '2,20p' "$0"; exit 2 ;;
+esac

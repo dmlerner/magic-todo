@@ -1,0 +1,14 @@
+[Unit]
+Description=magic to-do: JSON API and web app on port 8377
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-server
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

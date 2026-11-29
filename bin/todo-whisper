@@ -1,0 +1,96 @@
+#!/home/you/.venvs/whisper/bin/python
+"""todo-whisper: one warm faster-whisper large-v3 for the watch walkie-talkie (docs/watch-chat.md, MTD-nrvijn).
+
+Runs in the shared transcribe-audio venv (~/.venvs/whisper), not the project venv: faster-whisper and its
+CUDA wheels live there once for every project. Loads the model once (GPU int8, ~1.5 GB of the 1080 Ti's
+11 GB) and answers on a Unix socket, so a spoken message is text in about a second instead of the ~30 s
+a cold load takes. magictodo/voicechat.py is the only client.
+
+Protocol: one JSON line in, {"path": FILE, "prompt"?: words likely said, "language"?: "en"}, one JSON line
+out, {"text", "seconds", "language", "backend"} or {"error"}. One request at a time (the GPU is one).
+
+    todo-whisper                      serve on $MAGICTODO_STATE/whisper.sock (systemd todo-whisper.service)
+    todo-whisper --once FILE [...]    transcribe and print the JSON (the cold fallback voicechat uses)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import socket
+import sys
+import time
+from pathlib import Path
+
+MODEL = os.environ.get("MAGICTODO_WHISPER_MODEL", "large-v3")
+
+
+def sock_path() -> Path:
+    return Path(os.environ.get("MAGICTODO_STATE", Path.home() / ".local/share/magic-todo")) / "whisper.sock"
+
+
+def load(name: str):
+    from faster_whisper import WhisperModel
+    # GTX 1080 Ti is Pascal: no usable fp16, int8 is the fast path (as transcribe-audio's loader).
+    for device, compute in (("cuda", "int8_float16"), ("cuda", "int8"), ("cpu", "int8")):
+        try:
+            return WhisperModel(name, device=device, compute_type=compute), f"{device}/{compute}"
+        except Exception as e:  # noqa: BLE001 - any backend failure means try the next
+            print(f"whisper: {device}/{compute} failed: {e}", file=sys.stderr, flush=True)
+    raise SystemExit("whisper: no backend loaded")
+
+
+def transcribe(model, backend: str, req: dict) -> dict:
+    t0 = time.monotonic()
+    segs, info = model.transcribe(str(req["path"]), language=req.get("language") or None, beam_size=5,
+                                  vad_filter=True, initial_prompt=req.get("prompt") or None,
+                                  condition_on_previous_text=False)
+    text = " ".join(s.text.strip() for s in segs).strip()
+    return {"text": text, "seconds": round(time.monotonic() - t0, 2), "language": info.language,
+            "duration": round(info.duration, 2), "backend": backend}
+
+
+def serve(model, backend: str) -> None:
+    path = sock_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(str(path))
+    os.chmod(path, 0o600)
+    srv.listen(8)
+    print(f"whisper: {MODEL} on {backend}, listening on {path}", flush=True)
+    while True:
+        conn, _ = srv.accept()
+        with conn:
+            try:
+                f = conn.makefile("rwb")
+                req = json.loads(f.readline() or b"{}")
+                out = transcribe(model, backend, req)
+                print(f"whisper: {out['duration']} s of audio in {out['seconds']} s: {out['text'][:80]!r}", flush=True)
+            except Exception as e:  # noqa: BLE001 - one bad file must not stop the worker
+                out = {"error": f"{type(e).__name__}: {e}"}
+                print(f"whisper: error {out['error']}", flush=True)
+            try:
+                f.write((json.dumps(out) + "\n").encode())
+                f.flush()
+            except OSError:
+                pass
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--once", nargs="+", metavar="FILE")
+    ap.add_argument("--prompt", default="")
+    ap.add_argument("--language", default="en")
+    a = ap.parse_args()
+    model, backend = load(MODEL)
+    if a.once:
+        for p in a.once:
+            print(json.dumps(transcribe(model, backend, {"path": p, "prompt": a.prompt, "language": a.language})), flush=True)
+        return
+    serve(model, backend)
+
+
+if __name__ == "__main__":
+    main()

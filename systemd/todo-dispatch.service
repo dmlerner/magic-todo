@@ -1,0 +1,13 @@
+[Unit]
+Description=magic to-do: start claude -p for tasks assigned to Claude (todo-dispatch poll)
+# No start rate limit: todo-dispatch.path starts this on every task change, and a Claude run
+# adding and ticking subtasks makes several a second. With systemd's default (5 starts in 10 s)
+# the path unit failed with unit-start-limit-hit and instant starts stopped (2026-11-09).
+# A poll that finds nothing to do is well under a second, and systemd never runs two at once.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-dispatch poll
+TimeoutStartSec=2min

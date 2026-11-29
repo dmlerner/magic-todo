@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-snapshot: dated copy of the task data into data/snapshots/. See magictodo/snapshot.py.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.snapshot "$@"

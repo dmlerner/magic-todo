@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# web2/run: build and run the v2 front end without putting node_modules in Google Drive.
+#
+# The sources live here (in Drive, under Sapling). node_modules and the working copy the
+# tools run in live in $BUILD (default ~/.local/share/magic-todo/web2-build/). Every command
+# first mirrors this folder into $BUILD with rsync, then runs there.
+#
+#   web2/run build        type-check + production build into web2/dist/ (committed; the server serves it)
+#   web2/run typecheck    tsc only
+#   web2/run dev          Vite dev server on :5173 (all interfaces), re-syncing sources every second
+#   web2/run preview      build, then serve web2/dist on :4173
+#   web2/run shots [name...]   build, then Playwright screenshots of the real app on a seeded
+#                         temp server into docs/design-v2/ (--url URL --out DIR: another server)
+#   web2/run npm ARGS...  run npm in $BUILD (e.g. `npm install foo`), then copy package*.json back here
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$HERE")"
+BUILD="${MTD_WEB2_BUILD:-$HOME/.local/share/magic-todo/web2-build}"
+export PATH="$HOME/.nvm/versions/node/v22.17.0/bin:$PATH"
+
+sync_src() {
+  mkdir -p "$BUILD"
+  rsync -a --delete \
+    --exclude node_modules --exclude dist --exclude .installed-lock --exclude '*.tsbuildinfo' \
+    --exclude '.~*' --exclude '*.insyncdl' \
+    "$HERE/" "$BUILD/"
+}
+
+install_deps() {
+  if [ ! -d "$BUILD/node_modules" ] || ! cmp -s "$BUILD/package-lock.json" "$BUILD/.installed-lock"; then
+    (cd "$BUILD" && npm ci --no-audit --no-fund)
+    cp "$BUILD/package-lock.json" "$BUILD/.installed-lock"
+  fi
+}
+
+build() {
+  sync_src; install_deps
+  (cd "$BUILD" && WEB2_OUT="$HERE/dist" npm run build)
+}
+
+cmd="${1:-build}"; shift || true
+case "$cmd" in
+  build) build ;;
+  typecheck) sync_src; install_deps; (cd "$BUILD" && npm run typecheck) ;;
+  dev)
+    sync_src; install_deps
+    ( while sleep 1; do sync_src; done ) & loop=$!
+    trap 'kill $loop 2>/dev/null' EXIT
+    (cd "$BUILD" && npx vite --host 0.0.0.0 --port 5173 "$@") ;;
+  preview)
+    build
+    (cd "$BUILD" && npx vite preview --outDir "$HERE/dist" --host 0.0.0.0 --port 4173 "$@") ;;
+  shots)
+    # Seeds a temp data dir and runs bin/todo-server on it (serving web2/dist), unless --url.
+    build
+    "$ROOT/venv/bin/python" "$HERE/scripts/shots.py" "$@" ;;
+  npm)
+    sync_src
+    (cd "$BUILD" && npm "$@")
+    cp "$BUILD/package.json" "$BUILD/package-lock.json" "$HERE/"
+    cp "$BUILD/package-lock.json" "$BUILD/.installed-lock" ;;
+  *) sed -n '2,15p' "$0"; exit 2 ;;
+esac

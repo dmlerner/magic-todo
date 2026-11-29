@@ -1,0 +1,10 @@
+[Unit]
+Description=magic to-do: hourly copy of the database into data/ (MTD-jfuy25)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

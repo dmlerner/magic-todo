@@ -1,0 +1,4 @@
+# web2 build: node_modules lives outside Drive (see README.md); never here.
+# dist/ IS committed: the server serves it and must not need node (README.md "Building").
+node_modules/
+*.tsbuildinfo

@@ -1,0 +1,135 @@
+[
+ {
+  "name": "short",
+  "text": "Done. Fixed the toilet timer.",
+  "gist": "Done. Fixed the toilet timer.",
+  "parts": []
+ },
+ {
+  "name": "no headings, long",
+  "text": "The hook now checks amends. It also checks rebases. A third sentence goes to details.\n\nA second paragraph with more.",
+  "gist": "The hook now checks amends. It also checks rebases.",
+  "parts": [
+   {
+    "kind": "more",
+    "title": "Details",
+    "text": "A third sentence goes to details.\n\nA second paragraph with more."
+   }
+  ]
+ },
+ {
+  "name": "bold lead-ins, drawn in kind order",
+  "text": "Spikes are real sound.\n\n**What I checked:** the 30 loudest minutes.\n\n**For you to listen to:** 8 clips in `~/clips/`.\n\n**Still missing:**\n- 11-12 19:35\n- 11-13 18:29\n\n**Changed:** the doc, committed as ef02.",
+  "gist": "Spikes are real sound.",
+  "parts": [
+   {
+    "kind": "you",
+    "title": "For you to listen to",
+    "text": "8 clips in `~/clips/`."
+   },
+   {
+    "kind": "next",
+    "title": "Still missing",
+    "text": "- 11-12 19:35\n- 11-13 18:29"
+   },
+   {
+    "kind": "changed",
+    "title": "Changed",
+    "text": "the doc, committed as ef02."
+   },
+   {
+    "kind": "more",
+    "title": "What I checked",
+    "text": "the 30 loudest minutes."
+   }
+  ]
+ },
+ {
+  "name": "hash headings under a title",
+  "text": "# Report\n\nThe menu is drafted. Two questions remain.\n\n## Questions\n- 6 or 8 people?\n\n## How I checked\nRead last year's list.",
+  "gist": "The menu is drafted. Two questions remain.",
+  "parts": [
+   {
+    "kind": "you",
+    "title": "Questions",
+    "text": "- 6 or 8 people?"
+   },
+   {
+    "kind": "more",
+    "title": "How I checked",
+    "text": "Read last year's list."
+   }
+  ]
+ },
+ {
+  "name": "opens with a list",
+  "text": "- one\n- two\n\nThen prose.",
+  "gist": "",
+  "parts": [
+   {
+    "kind": "more",
+    "title": "Details",
+    "text": "- one\n- two\n\nThen prose."
+   }
+  ]
+ },
+ {
+  "name": "artifact and status lines dropped",
+  "text": "Wrote the doc.\n\nARTIFACT: docs/x.md — the doc\nSTATUS: done",
+  "gist": "Wrote the doc.",
+  "parts": []
+ },
+ {
+  "name": "bold line alone is a heading, code is not",
+  "text": "Built it.\n\n**What changed**\n- a.py\n\n```\n**not a heading**\n```",
+  "gist": "Built it.",
+  "parts": [
+   {
+    "kind": "changed",
+    "title": "What changed",
+    "text": "- a.py\n\n```\n**not a heading**\n```"
+   }
+  ]
+ },
+ {
+  "name": "bold emphasis and list lead-ins stay text",
+  "text": "**Done.** The timer works.\n\n- **Nov 14:** loud.\n- **Nov 15:** quiet.",
+  "gist": "**Done.** The timer works.",
+  "parts": [
+   {
+    "kind": "more",
+    "title": "Details",
+    "text": "- **Nov 14:** loud.\n- **Nov 15:** quiet."
+   }
+  ]
+ },
+ {
+  "name": "lead-in only at a paragraph start",
+  "text": "Line one.\n**Next:** not a heading here.\n\n**Next:** this one is.",
+  "gist": "Line one. **Next:** not a heading here.",
+  "parts": [
+   {
+    "kind": "next",
+    "title": "Next",
+    "text": "this one is."
+   }
+  ]
+ },
+ {
+  "name": "you synonyms",
+  "text": "Ready.\n\n**What you need to do:** plug in the watch.\n\n**Decisions I made:** kept the old name.",
+  "gist": "Ready.",
+  "parts": [
+   {
+    "kind": "you",
+    "title": "What you need to do",
+    "text": "plug in the watch."
+   },
+   {
+    "kind": "more",
+    "title": "Decisions I made",
+    "text": "kept the old name."
+   }
+  ]
+ }
+]

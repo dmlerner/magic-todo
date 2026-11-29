@@ -1,0 +1,13 @@
+[Unit]
+Description=Automation Chrome on :9333 (Xvfb, profile ~/.config/chrome-automation); leaves one already answering alone
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+# launch_chrome.sh exits at once when :9333 already answers. Otherwise it starts Chrome detached (setsid).
+# KillMode=process: when this oneshot's script exits, systemd must NOT kill the Chrome it started
+# (stopping or re-running this unit never touches a running Chrome).
+KillMode=process
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+ExecStart=%h/gdrive/life/finance/ledger/beancount/automation/launch_chrome.sh
+TimeoutStartSec=90

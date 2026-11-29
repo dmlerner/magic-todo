@@ -1,0 +1,11 @@
+[Unit]
+Description=magic to-do: warm faster-whisper for the watch walkie-talkie (todo-whisper, docs/watch-chat.md)
+
+[Service]
+Type=simple
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-whisper
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

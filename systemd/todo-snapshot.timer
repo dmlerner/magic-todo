@@ -1,0 +1,10 @@
+[Unit]
+Description=magic to-do: todo-snapshot daily
+
+[Timer]
+OnCalendar=*-*-* 03:30
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

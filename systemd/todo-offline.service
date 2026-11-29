@@ -1,0 +1,8 @@
+[Unit]
+Description=magic to-do: judge the day's offline alerts (todo offline analyze --pending, docs/offline-log.md)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo offline analyze --pending
+TimeoutStartSec=15min

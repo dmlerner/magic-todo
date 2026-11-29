@@ -1,0 +1,4 @@
+#!/bin/sh
+# ha: tiny Home Assistant REST helper for voice-command Claude sessions (the token stays in the file).
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.voice ha "$@"

@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Is magic-todo's job machinery alive? Cron: every 5 minutes. No magic-todo imports on purpose: it must
+work when magic-todo is broken (design doc, "Fail open"; same pattern as backup/backup-freshness.py).
+
+Alerts (email via sendmail, push via Home Assistant; either getting through is enough) when:
+- the poller's heartbeat file is over 15 minutes old (or missing): the poller (todo-jobs.timer) touches it
+  each pass;
+- a job's call into magic-todo failed and has not healed: `bin/todo-job` (after its own retries) and the
+  generated units' OnFailure hook append a line to `jobs/registry-error.log` / `jobs/unit-failed.log`; the
+  failure heals when the same job later reports successfully (`todo-job` touches `jobs/ok/NAME`), so a one-off
+  never alerts and nothing needs a manual rm (todo fj7m);
+- a job failed 3 or more times in 24 h, healed or not (it keeps breaking);
+- `jobs/registry-error` was touched in the last 24 h with no failure logged (an older shim).
+Each problem alerts at most once a day; a new problem the same day still alerts.
+
+Flags: --heartbeat FILE --error FILE (its folder holds the logs and ok/) --state FILE --max-age-min N
+--no-mail --no-push (test hooks)
+"""
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from email.message import EmailMessage
+
+HOME = os.path.expanduser("~")
+JOBS = f"{HOME}/.local/share/magic-todo/jobs"
+ALERT_EMAIL = "you@example.com"
+HA = "http://192.168.1.40:8123"
+HA_TOKEN = "/home/you/homeassistant/ha_token.txt"
+NOTIFY = "notify/mobile_app_pixel_8"
+
+
+def age(path, now):
+    try:
+        return now - os.path.getmtime(path)
+    except OSError:
+        return None
+
+
+def mail(subject, body):
+    m = EmailMessage()
+    m["To"], m["Subject"], m["From"] = ALERT_EMAIL, subject, "alex@desktop"
+    m.set_content(body)
+    subprocess.run(["/usr/sbin/sendmail", "-t", "-oi"], input=m.as_bytes(), check=True, timeout=60)
+
+
+def push(subject, body):
+    token = open(HA_TOKEN).read().strip()
+    req = urllib.request.Request(f"{HA}/api/services/{NOTIFY}", method="POST",
+                                 data=json.dumps({"title": subject, "message": body}).encode(),
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=20).read()
+
+
+DAY = 86400
+REPEATS = 3          # failures of one job in 24 h that alert even when each one healed
+KEEP_DAYS = 30       # registry-error.log lines older than this are dropped
+STOPS_POLLER = ("The jobs health poller (todo-jobs.timer) is not running: job health, phone pushes about failing jobs, "
+                "managed-job triggers (mail, retries) and schedule-timer sync are on hold until it runs again. "
+                "Scrapers, cron jobs and todo-dispatch keep running.")
+STOPS_FAILURE = ("Nothing is blocked by a failed report: jobs keep running. The run whose report failed is missing from "
+                 "that job's history, and a failed `todo job run` is retried at the job's next trigger.")
+
+
+def job_of_unit(unit):
+    """todo-jobtimer-NAME.service -> NAME (the generated units' OnFailure hook logs the unit name)."""
+    u = unit.removesuffix(".service")
+    for pre in ("todo-jobtimer-", "todo-job-"):
+        if u.startswith(pre):
+            return u[len(pre):]
+    return u
+
+
+def failures(d, now):
+    """Failures of the last 24 h, oldest first: dicts ts, job, what, rc, detail.
+
+    registry-error.log (bin/todo-job): epoch, ISO time, job, subcommand, exit code, detail; tab-separated.
+    unit-failed.log (jobtimer's OnFailure hook): `<ISO time> <unit> failed`.
+    """
+    out = []
+    try:
+        lines = open(os.path.join(d, "registry-error.log"), errors="replace").read().splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        f = line.split("\t", 5)
+        try:
+            ts = float(f[0])
+        except (ValueError, IndexError):
+            continue
+        if now - ts < DAY and len(f) >= 5:
+            out.append({"ts": ts, "job": f[2], "what": f"todo-job {f[3]}", "rc": f[4],
+                        "detail": f[5] if len(f) > 5 else ""})
+    try:
+        lines = open(os.path.join(d, "unit-failed.log"), errors="replace").read().splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        f = line.split()
+        if len(f) < 2:
+            continue
+        try:
+            ts = datetime.datetime.fromisoformat(f[0]).timestamp()
+        except ValueError:
+            continue
+        if now - ts < DAY:
+            out.append({"ts": ts, "job": job_of_unit(f[1]), "what": f"unit {f[1]}", "rc": "",
+                        "detail": f"the systemd unit failed (time limit, or the shim could not start): "
+                                  f"journalctl --user -u {f[1]}"})
+    return sorted(out, key=lambda x: x["ts"])
+
+
+def healed(d, job, ts):
+    """The job called into magic-todo successfully after ts (bin/todo-job touches ok/JOB)."""
+    if not job:
+        return False
+    a = None
+    try:
+        a = os.path.getmtime(os.path.join(d, "ok", job))
+    except OSError:
+        pass
+    return a is not None and a > ts
+
+
+def trim_log(d, now):
+    """Drop registry-error.log lines older than KEEP_DAYS, so the log stays small."""
+    p = os.path.join(d, "registry-error.log")
+    try:
+        lines = open(p, errors="replace").read().splitlines(keepends=True)
+    except OSError:
+        return
+    def fresh(line):
+        try:
+            return now - float(line.split("\t", 1)[0]) < KEEP_DAYS * DAY
+        except ValueError:
+            return False
+    keep = [x for x in lines if fresh(x)]
+    if len(keep) < len(lines):
+        tmp = p + ".tmp"
+        with open(tmp, "w") as f:
+            f.writelines(keep)
+        os.replace(tmp, p)
+
+
+def ago(sec):
+    m = sec / 60
+    return f"{m:.0f} min ago" if m < 120 else f"{m / 60:.1f} h ago"
+
+
+def describe(f, now):
+    rc = f" (exit {f['rc']})" if f["rc"] else ""
+    detail = f": {f['detail'].strip()}" if f["detail"].strip() else ""
+    return f"{f['what']} {f['job'] or '?'} failed {ago(now - f['ts'])}{rc}{detail}"
+
+
+def check(a, now):
+    """[(key, problem text, what it stops)]."""
+    problems = []
+    hb = age(a.heartbeat, now)
+    if hb is None:
+        problems.append(("heartbeat", f"No poller heartbeat file ({a.heartbeat}).", STOPS_POLLER))
+    elif hb > a.max_age_min * 60:
+        problems.append(("heartbeat", f"Poller heartbeat is {hb / 60:.0f} min old (limit {a.max_age_min:g}).",
+                         STOPS_POLLER))
+    d = os.path.dirname(os.path.abspath(a.error))
+    fails = failures(d, now)
+    by_job = {}
+    for f in fails:
+        by_job.setdefault(f["job"], []).append(f)
+    for job, fs in by_job.items():
+        last = fs[-1]
+        if not healed(d, job, last["ts"]):
+            problems.append((f"fail:{job}", f"Not healed (no successful report since): {describe(last, now)}",
+                             STOPS_FAILURE))
+        elif len(fs) >= REPEATS:
+            problems.append((f"repeat:{job}", f"Job {job or '?'} failed {len(fs)} times in 24 h, each healed; the "
+                             f"latest: {describe(last, now)}", STOPS_FAILURE))
+    er = age(a.error, now)
+    if er is not None and er < DAY and not fails:
+        problems.append(("bare-error", f"registry-error was touched {ago(er)} with no failure logged "
+                         f"(an older todo-job shim?). It clears itself after 24 h.", STOPS_FAILURE))
+    return problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--heartbeat", default=f"{JOBS}/heartbeat")
+    ap.add_argument("--error", default=f"{JOBS}/registry-error")
+    ap.add_argument("--state", default=f"{HOME}/.local/state/todo-jobs-alive.json")
+    ap.add_argument("--max-age-min", type=float, default=15)
+    ap.add_argument("--no-mail", action="store_true")
+    ap.add_argument("--no-push", action="store_true")
+    a = ap.parse_args()
+    now = time.time()
+    d = os.path.dirname(os.path.abspath(a.error))
+    trim_log(d, now)
+    problems = check(a, now)
+    # Nothing left to tell: the flag file has no news in it. Only drop it when every failure was
+    # logged (a bare touch from an older shim is left to age out).
+    if not problems and os.path.exists(a.error) and failures(d, now):
+        try:
+            os.remove(a.error)
+        except OSError:
+            pass
+    if not problems:
+        return 0
+    try:
+        state = json.load(open(a.state))
+    except Exception:
+        state = {}
+    today = time.strftime("%Y-%m-%d")
+    sent_today = set(state.get("alerted", [])) if state.get("day") == today else set()
+    if state.get("last_alert") == today and "alerted" not in state:   # state from before todo fj7m
+        sent_today = {k for k, _, _ in problems}
+    new = [p for p in problems if p[0] not in sent_today]
+    print("magic-todo jobs: " + " ".join(t for _, t, _ in problems))
+    if not new:
+        return 0
+    subject = "magic-todo jobs: not healthy"
+    stops = []
+    for _, _, s in problems:
+        if s not in stops:
+            stops.append(s)
+    body = ("\n".join(f"- {t}" for _, t, _ in problems)
+            + "\n\nWhat this stops:\n" + "\n".join(f"- {s}" for s in stops)
+            + f"\n\nA failure clears itself once the same job reports successfully again.\n"
+            f"Details: {d}/registry-error.log (todo-job shim, with stderr), {d}/unit-failed.log (generated units); "
+            f"poller: journalctl --user -u todo-jobs; this check: ~/.local/state/todo-jobs-alive.log\n")
+    sent = False
+    for enabled, fn in ((not a.no_mail, mail), (not a.no_push, push)):
+        if enabled:
+            try:
+                fn(subject, body)
+                sent = True
+            except Exception as e:
+                print(f"{fn.__name__} failed: {e}", file=sys.stderr)
+    if sent:
+        os.makedirs(os.path.dirname(os.path.abspath(a.state)), exist_ok=True)
+        json.dump({"day": today, "alerted": sorted(sent_today | {k for k, _, _ in problems})}, open(a.state, "w"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1270 @@
+{
+ "today": "2026-11-17",
+ "defaults": {
+  "title": "",
+  "notes": "",
+  "parent": null,
+  "list": null,
+  "tags": [],
+  "due": null,
+  "hide_until": null,
+  "repeat": null,
+  "status": "open",
+  "created": "2026-11-01T08:00:00",
+  "completed": null,
+  "archived": null,
+  "assignee": null,
+  "assignee_cwd": null,
+  "priority": null,
+  "blocked_by": [],
+  "estimate": null,
+  "chat": null
+ },
+ "tasks": [
+  {
+   "id": "a01",
+   "title": "Clean toilets",
+   "due": "2026-11-17",
+   "repeat": {
+    "every": "3w",
+    "from": "completion"
+   },
+   "estimate": 20,
+   "list": "house"
+  },
+  {
+   "id": "a02",
+   "title": "Scrub bowl",
+   "parent": "a01",
+   "due": "2026-11-17",
+   "estimate": 5
+  },
+  {
+   "id": "a03",
+   "title": "Take bins out",
+   "due": "2026-11-19T07:30",
+   "estimate": 5
+  },
+  {
+   "id": "a04",
+   "title": "Pay rent",
+   "due": "2026-11-19",
+   "priority": "high"
+  },
+  {
+   "id": "a05",
+   "title": "Old thing",
+   "due": "2026-11-10"
+  },
+  {
+   "id": "a06",
+   "title": "Snoozed thing",
+   "due": "2026-11-12",
+   "hide_until": "2026-11-18"
+  },
+  {
+   "id": "a07",
+   "title": "Wake me",
+   "hide_until": "2026-11-20"
+  },
+  {
+   "id": "a08",
+   "title": "Undated"
+  },
+  {
+   "id": "a09",
+   "title": "Sub of other day",
+   "parent": "a04",
+   "due": "2026-11-20"
+  },
+  {
+   "id": "a10",
+   "title": "Claude job",
+   "assignee": "claude",
+   "due": "2026-11-18"
+  },
+  {
+   "id": "a11",
+   "title": "Claude step",
+   "parent": "a10",
+   "due": "2026-11-18"
+  },
+  {
+   "id": "a12",
+   "title": "Claude finished",
+   "assignee": "claude",
+   "status": "done",
+   "completed": "2026-11-16T10:00:00"
+  },
+  {
+   "id": "a13",
+   "title": "Housekeeper chore",
+   "list": "housekeeper",
+   "due": "2026-11-18"
+  },
+  {
+   "id": "a14",
+   "title": "Archived",
+   "due": "2026-11-18",
+   "archived": "2026-11-15T00:00:00"
+  },
+  {
+   "id": "a15",
+   "title": "A chat",
+   "due": "2026-11-18",
+   "chat": {
+    "incognito": false
+   }
+  },
+  {
+   "id": "a16",
+   "title": "Vacuum",
+   "due": "2026-11-18",
+   "list": "house"
+  },
+  {
+   "id": "a17",
+   "title": "Mowed lawn",
+   "status": "done",
+   "completed": "2026-11-15T09:00:00"
+  },
+  {
+   "id": "a18",
+   "title": "Hidden resting",
+   "due": "2026-11-21",
+   "hide_until": "2026-11-21"
+  }
+ ],
+ "done": [
+  {
+   "task": "a01",
+   "day": "2026-11-16",
+   "time": "09:10"
+  },
+  {
+   "task": "a17",
+   "day": "2026-11-15",
+   "time": "09:00"
+  },
+  {
+   "task": "a12",
+   "day": "2026-11-16",
+   "time": "10:00"
+  },
+  {
+   "task": "a01",
+   "day": "2026-11-17",
+   "time": "07:00"
+  },
+  {
+   "task": "a13",
+   "day": "2026-11-16",
+   "time": "11:00"
+  }
+ ],
+ "cases": [
+  {
+   "name": "default week, no done",
+   "args": {
+    "from": null,
+    "to": null,
+    "q": null,
+    "projected": false,
+    "done": false
+   },
+   "speech": "Today: 2 things, 1 overdue. Old thing and Clean toilets.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-17",
+    "to": "2026-11-23",
+    "overdue": [
+     {
+      "id": "a05",
+      "title": "Old thing",
+      "kind": "due",
+      "day": "2026-11-10",
+      "late_days": 7,
+      "time": null,
+      "list": null,
+      "repeat": null,
+      "context": null
+     }
+    ],
+    "days": [
+     {
+      "day": "2026-11-17",
+      "count": 1,
+      "minutes": 20,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "due",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a06",
+        "title": "Snoozed thing",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 6,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a16",
+        "title": "Vacuum",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 1,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a03",
+        "title": "Take bins out",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": "07:30",
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a04",
+        "title": "Pay rent",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-20",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a09",
+        "title": "Sub of other day",
+        "kind": "due",
+        "day": "2026-11-20",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": ""
+       },
+       {
+        "id": "a07",
+        "title": "Wake me",
+        "kind": "wake",
+        "day": "2026-11-20",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-21",
+      "count": 1,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a18",
+        "title": "Hidden resting",
+        "kind": "due",
+        "day": "2026-11-21",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-22",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-23",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "default week with done",
+   "args": {
+    "from": null,
+    "to": null,
+    "q": null,
+    "projected": false,
+    "done": true
+   },
+   "speech": "Today: 2 things, 1 overdue. Old thing and Clean toilets.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-17",
+    "to": "2026-11-23",
+    "overdue": [
+     {
+      "id": "a05",
+      "title": "Old thing",
+      "kind": "due",
+      "day": "2026-11-10",
+      "late_days": 7,
+      "time": null,
+      "list": null,
+      "repeat": null,
+      "context": null
+     }
+    ],
+    "days": [
+     {
+      "day": "2026-11-17",
+      "count": 2,
+      "minutes": 40,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "due",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       },
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "done",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": "07:00",
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a06",
+        "title": "Snoozed thing",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 6,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a16",
+        "title": "Vacuum",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 1,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a03",
+        "title": "Take bins out",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": "07:30",
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a04",
+        "title": "Pay rent",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-20",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a09",
+        "title": "Sub of other day",
+        "kind": "due",
+        "day": "2026-11-20",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": ""
+       },
+       {
+        "id": "a07",
+        "title": "Wake me",
+        "kind": "wake",
+        "day": "2026-11-20",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-21",
+      "count": 1,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a18",
+        "title": "Hidden resting",
+        "kind": "due",
+        "day": "2026-11-21",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-22",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-23",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "one day",
+   "args": {
+    "from": "2026-11-19",
+    "to": "2026-11-19",
+    "q": null,
+    "projected": false,
+    "done": false
+   },
+   "speech": "Thursday: 2 things. Take bins out and Pay rent.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-19",
+    "to": "2026-11-19",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-19",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a03",
+        "title": "Take bins out",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": "07:30",
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a04",
+        "title": "Pay rent",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a past range shows only done",
+   "args": {
+    "from": "2026-11-14",
+    "to": "2026-11-16",
+    "q": null,
+    "projected": false,
+    "done": true
+   },
+   "speech": "Saturday Nov 14: nothing.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-14",
+    "to": "2026-11-16",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-14",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-15",
+      "count": 1,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a17",
+        "title": "Mowed lawn",
+        "kind": "done",
+        "day": "2026-11-15",
+        "late_days": 0,
+        "time": "09:00",
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-16",
+      "count": 1,
+      "minutes": 20,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "done",
+        "day": "2026-11-16",
+        "late_days": 0,
+        "time": "09:10",
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "future range has no overdue tray",
+   "args": {
+    "from": "2026-11-18",
+    "to": "2026-11-19",
+    "q": null,
+    "projected": false,
+    "done": false
+   },
+   "speech": "Tomorrow: 2 things. Snoozed thing and Vacuum.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-18",
+    "to": "2026-11-19",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-18",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a06",
+        "title": "Snoozed thing",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 6,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a16",
+        "title": "Vacuum",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 1,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a03",
+        "title": "Take bins out",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": "07:30",
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a04",
+        "title": "Pay rent",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "filter by list",
+   "args": {
+    "from": null,
+    "to": null,
+    "q": "list:house",
+    "projected": false,
+    "done": true
+   },
+   "speech": "Today: 1 thing. Clean toilets.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-17",
+    "to": "2026-11-23",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-17",
+      "count": 2,
+      "minutes": 40,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "due",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       },
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "done",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": "07:00",
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 1,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a16",
+        "title": "Vacuum",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-20",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-21",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-22",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-23",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "who:claude makes ordinary items",
+   "args": {
+    "from": null,
+    "to": null,
+    "q": "who:claude",
+    "projected": false,
+    "done": true
+   },
+   "speech": "Today: nothing.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-17",
+    "to": "2026-11-23",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-17",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 1,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a10",
+        "title": "Claude job",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-20",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-21",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-22",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-23",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "who:me,housekeeper",
+   "args": {
+    "from": "2026-11-16",
+    "to": "2026-11-18",
+    "q": "who:me,housekeeper",
+    "projected": false,
+    "done": true
+   },
+   "speech": "Monday Nov 16: nothing.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-16",
+    "to": "2026-11-18",
+    "overdue": [
+     {
+      "id": "a05",
+      "title": "Old thing",
+      "kind": "due",
+      "day": "2026-11-10",
+      "late_days": 7,
+      "time": null,
+      "list": null,
+      "repeat": null,
+      "context": null
+     }
+    ],
+    "days": [
+     {
+      "day": "2026-11-16",
+      "count": 2,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "done",
+        "day": "2026-11-16",
+        "late_days": 0,
+        "time": "09:10",
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       },
+       {
+        "id": "a13",
+        "title": "Housekeeper chore",
+        "kind": "done",
+        "day": "2026-11-16",
+        "late_days": 0,
+        "time": "11:00",
+        "list": "housekeeper",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-17",
+      "count": 2,
+      "minutes": 40,
+      "items": [
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "due",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       },
+       {
+        "id": "a01",
+        "title": "Clean toilets",
+        "kind": "done",
+        "day": "2026-11-17",
+        "late_days": 0,
+        "time": "07:00",
+        "list": "house",
+        "repeat": {
+         "every": "3w",
+         "from": "completion"
+        },
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 3,
+      "minutes": null,
+      "items": [
+       {
+        "id": "a13",
+        "title": "Housekeeper chore",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "housekeeper",
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a06",
+        "title": "Snoozed thing",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 6,
+        "time": null,
+        "list": null,
+        "repeat": null,
+        "context": null
+       },
+       {
+        "id": "a16",
+        "title": "Vacuum",
+        "kind": "due",
+        "day": "2026-11-18",
+        "late_days": 0,
+        "time": null,
+        "list": "house",
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "text filter",
+   "args": {
+    "from": null,
+    "to": null,
+    "q": "bins",
+    "projected": false,
+    "done": false
+   },
+   "speech": "Today: nothing.",
+   "expect": {
+    "today": "2026-11-17",
+    "from": "2026-11-17",
+    "to": "2026-11-23",
+    "overdue": [],
+    "days": [
+     {
+      "day": "2026-11-17",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-18",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-19",
+      "count": 1,
+      "minutes": 5,
+      "items": [
+       {
+        "id": "a03",
+        "title": "Take bins out",
+        "kind": "due",
+        "day": "2026-11-19",
+        "late_days": 0,
+        "time": "07:30",
+        "list": null,
+        "repeat": null,
+        "context": null
+       }
+      ],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-20",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-21",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-22",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     },
+     {
+      "day": "2026-11-23",
+      "count": 0,
+      "minutes": null,
+      "items": [],
+      "claude": {
+       "start": 0,
+       "finished": 0
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

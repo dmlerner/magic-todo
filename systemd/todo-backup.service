@@ -1,0 +1,7 @@
+[Unit]
+Description=magic to-do: refresh data/todo-backup.db if the database changed (todo-snapshot --db)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-snapshot --db

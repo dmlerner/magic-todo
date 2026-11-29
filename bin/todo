@@ -1,0 +1,9 @@
+#!/bin/sh
+# The todo CLI: runs magictodo.cli in this project's venv. See README.md.
+# Imports always come from this copy: `python -m` would put the current folder first on sys.path, and in a
+# Sapling share of this repo (share.py) that is another magictodo, whose PROJECT_ROOT is not the live store's.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+MTD_CLI_ROOT="$root" PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -c '
+import os, runpy, sys
+sys.path.insert(0, os.environ.pop("MTD_CLI_ROOT"))
+runpy.run_module("magictodo.cli", run_name="__main__", alter_sys=True)' "$@"

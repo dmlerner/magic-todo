@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/ic_add"
+        android:shortcutShortLabel="@string/sc_add" android:shortcutLongLabel="@string/sc_add_long">
+        <intent android:action="com.magictodo.ADD" android:targetPackage="com.magictodo" android:targetClass="com.magictodo.CaptureActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="claude" android:enabled="true" android:icon="@drawable/ic_claude"
+        android:shortcutShortLabel="@string/sc_claude" android:shortcutLongLabel="@string/sc_claude_long">
+        <intent android:action="com.magictodo.CLAUDE" android:targetPackage="com.magictodo" android:targetClass="com.magictodo.CaptureActivity" />
+    </shortcut>
+    <!-- Needs you and Today are dynamic shortcuts (ViewShortcuts.kt): Launcher3-based launchers (Pixel, Nova) show
+         four and keep at least two dynamic ones, so a third static shortcut was dropped (todo 3vcr, 2026-11-27). -->
+</shortcuts>

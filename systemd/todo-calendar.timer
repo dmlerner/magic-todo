@@ -1,0 +1,10 @@
+[Unit]
+Description=magic to-do: todo-calendar every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

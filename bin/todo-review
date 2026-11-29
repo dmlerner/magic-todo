@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-review: the weekly review of stale tasks; see magictodo/review.py and docs/review.md. Runs in this project's venv.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -c 'import sys; from magictodo.review import main; sys.exit(main())' "$@"

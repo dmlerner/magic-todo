@@ -1,0 +1,9 @@
+[Unit]
+Description=magic to-do: Claude jobs health poll (todo-jobs poll; no AI calls)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-jobs poll
+# The gmail check can take a while when Google is slow; ~/bin/todo-jobs-alive notices a dead poller.
+TimeoutStartSec=3min

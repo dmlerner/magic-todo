@@ -1,0 +1,9 @@
+{
+ "max": 3,
+ "links": ["venv", "web2/node_modules"],
+ "copies": [],
+ "after_land": "bin/after-land",
+ "env": {"MTD_ANDROID_BUILD": "~/.local/share/magic-todo/android-build-{task}"},
+ "built": [{"output": "web2/dist/", "inputs": ["web2/"], "cmd": "web2/run build",
+            "env": {"MTD_WEB2_BUILD": "~/.local/share/magic-todo/web2-build-land"}}]
+}

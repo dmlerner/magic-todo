@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-voice: the Keep 'Claude' list -> HA / claude -p voice commands. See magictodo/voice.py.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.voice "$@"

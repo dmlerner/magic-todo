@@ -1,0 +1,10 @@
+[Unit]
+Description=magic to-do: todo-offline daily (offline alert analysis)
+
+[Timer]
+OnCalendar=*-*-* 06:30
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

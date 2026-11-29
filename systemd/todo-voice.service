@@ -1,0 +1,10 @@
+[Unit]
+Description=magic to-do: Keep 'Claude' list voice commands (todo-voice)
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-voice
+Restart=always
+RestartSec=10

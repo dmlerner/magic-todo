@@ -1,0 +1,28 @@
+[Unit]
+Description=magic-todo background runs: Claude tasks, chats, backlog tickets, job runs (shared CPU/memory budget)
+Documentation=file:///home/you/gdrive/life/personal/magic-todo/docs/cpu-budget.md
+
+# No dash in the name: a dash nests it under todo.slice, where CPUWeight would only compete with itself.
+# Every unit runner.start_unit and jobtrig.launch start goes here (systemd-run --slice=todoruns.slice),
+# so all of them together, with every test suite, build and browser they launch, share one budget
+# instead of each taking what it likes. Todo hjhf (2026-11-18): load 28-38 on 12 cores, swap full,
+# desktop "locked up" with up to a dozen runs going, several running pytest -n 8 at once.
+#
+# CPU needs the cpu controller delegated to user managers:
+# /etc/systemd/system/user@.service.d/delegate-cpu.conf (install.sh says if it is missing).
+
+[Slice]
+# Hard cap: 8 of the 12 cores, however idle the machine is. 4 always stay for the app server,
+# Home Assistant, the desktop and Alex's own sessions.
+CPUQuota=800%
+# Under contention the runs get a fifth of a normal unit's share (default weight 100), so a busy
+# moment goes to the server and Alex first. Nice=10 on each run does the same inside the slice.
+CPUWeight=20
+IOWeight=20
+# Memory: runs use ~0.3 G each, a few G with browser tests. High throttles (reclaim) before
+# anything is killed; Max kills inside this slice only; swap kept small so a runaway hits Max
+# instead of dragging the desktop through an 8 G swap file (same reasoning as claude.slice).
+MemoryAccounting=yes
+MemoryHigh=12G
+MemoryMax=16G
+MemorySwapMax=3G

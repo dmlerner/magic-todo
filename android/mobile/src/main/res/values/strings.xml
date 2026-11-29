@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_add">Add task</string>
+    <string name="sc_add_long">Add a task</string>
+    <string name="sc_claude">Claude job</string>
+    <string name="sc_claude_long">Give Claude a job</string>
+    <string name="sc_today">Today</string>
+    <string name="sc_needs">Needs you</string>
+    <string name="sc_needs_long">What Claude needs from you</string>
+    <string name="widget_capture_description">Add a task or give Claude a job; the count opens Today</string>
+    <string name="widget_today_description">What is due today, with a tap to tick it off</string>
+</resources>

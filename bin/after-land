@@ -1,0 +1,19 @@
+#!/bin/sh
+# after-land: run in the main copy after an extra job's commits land from its Sapling share
+# (.todo-parallel.json "after_land", docs/parallel-jobs.md). MTD_LANDED_FILES lists the changed files.
+# Restarts the long-running services whose code changed; web2/dist is read per request, so the app
+# needs nothing. Jobs in a share never restart services themselves.
+set -u
+files="${MTD_LANDED_FILES:-}"
+if printf '%s\n' "$files" | grep -qE '^(magictodo/|bin/todo-server)'; then
+  systemctl --user restart magic-todo.service && echo "restarted magic-todo"
+fi
+if printf '%s\n' "$files" | grep -qE '^(magictodo/|bin/todo-voice)'; then
+  systemctl --user restart todo-voice.service && echo "restarted todo-voice"
+fi
+if printf '%s\n' "$files" | grep -qE '^(bin/todo-whisper|systemd/todo-whisper.service)'; then
+  # the watch walkie-talkie's warm Whisper (docs/watch-chat.md 3): installed here the first time it lands
+  cp "$(dirname "$0")/../systemd/todo-whisper.service" ~/.config/systemd/user/ && systemctl --user daemon-reload \
+    && systemctl --user enable todo-whisper.service && systemctl --user restart todo-whisper.service && echo "restarted todo-whisper"
+fi
+exit 0

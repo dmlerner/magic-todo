@@ -1,0 +1,8 @@
+[Unit]
+Description=magic to-do: rotate dispatch logs and metrics http rows (todo-rotate)
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-rotate

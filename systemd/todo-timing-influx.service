@@ -1,0 +1,7 @@
+[Unit]
+Description=magic to-do: push task timing to InfluxDB for the Grafana dashboard (todo-timing-influx)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-timing-influx

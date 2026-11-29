@@ -1,0 +1,4 @@
+#!/bin/sh
+# todo-keep: sync the Housekeeper list Keep checklist with the task list. See magictodo/keepsync.py.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.keepsync "$@"

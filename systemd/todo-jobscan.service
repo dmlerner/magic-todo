@@ -1,0 +1,8 @@
+[Unit]
+Description=magic to-do: Claude jobs orphans and unregistered scan (no AI calls)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-jobscan
+TimeoutStartSec=10min

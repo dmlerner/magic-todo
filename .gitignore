@@ -1,0 +1,31 @@
+# Python environments and caches (regenerable)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Claude Code session state (local)
+.claude/
+
+# Backups and Insync temp files
+*.bak
+*.bak.*
+.~*.insyncdl
+
+# Secrets
+.env
+
+# Task data (lives in Drive via Insync; runtime state, not committed)
+/data/
+_archive/v1-json-store-*/
+
+# Android / Gradle (output goes to ~/.local/share/magic-todo/android-build/; these catch strays)
+/android/.gradle/
+/android/.kotlin/
+/android/local.properties
+/android/**/build/
+
+.magic-todo-export

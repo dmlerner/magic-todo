@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for systemd-run in tests: see ./systemctl.
+FAKE_SYSTEMD_NAME=systemd-run exec "$(dirname "$0")/systemctl" "$@"

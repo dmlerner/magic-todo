@@ -1,0 +1,8 @@
+[Unit]
+Description=magic to-do: fetch Google Calendar events for the week, read-only (magictodo/calevents.py)
+
+[Service]
+Type=oneshot
+Nice=10
+WorkingDirectory=%h/gdrive/life/personal/magic-todo
+ExecStart=%h/gdrive/life/personal/magic-todo/venv/bin/python -m magictodo.calevents

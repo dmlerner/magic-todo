@@ -1,0 +1,4 @@
+#!/bin/sh
+# The magic to-do API and web app on port 8377: runs magictodo.server in this project's venv. See README.md.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.server "$@"

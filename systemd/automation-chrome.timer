@@ -1,0 +1,11 @@
+[Unit]
+Description=Start the automation Chrome at boot and bring it back within 5 minutes if it dies
+
+[Timer]
+OnStartupSec=45s
+OnUnitInactiveSec=5min
+AccuracySec=15s
+Unit=automation-chrome.service
+
+[Install]
+WantedBy=timers.target

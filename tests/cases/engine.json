@@ -1,0 +1,1636 @@
+{
+ "about": "Shared by tests/test_engine.py and web2/tests/engine.test.ts: the list engine (docs/design-ground-up-ui.md 4.1; magictodo/engine.py, web2/src/lib/engine.ts) over the tasks, runs and files of query.json, each task's `order` its index there. A case names a built-in view (`builtin`: each side reads its own copy, builtin_views.py / data/builtins.ts) or gives a `view` record (over slug zz, name ZZ, empty query, group and sections); `typed`, `group`, `section` are the address's; `lists` the list ids in order (default: derived from the tasks). `expect`: the group used, the focused section, the total, the count line, and each section drawn: name, slug, how many rows are shown, and every row as [id, depth, context]. Lists are derived (UI 20: own list, else the folder's project; no project registry here, so a folder's own name).",
+ "cases": [
+  {
+   "name": "Today (built-in)",
+   "builtin": "today",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 8,
+    "count": "1 just added, 1 important, 1 due today, 2 next up, 3 no date",
+    "sections": [
+     {
+      "name": "Just added",
+      "slug": "just-added",
+      "shown": 1,
+      "rows": [
+       ["t22", 0, null]
+      ]
+     },
+     {
+      "name": "Important",
+      "slug": "important",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "Due today",
+      "slug": "due-today",
+      "shown": 1,
+      "rows": [
+       ["t04", 0, null]
+      ]
+     },
+     {
+      "name": "Next up",
+      "slug": "next-up",
+      "shown": 2,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null]
+      ]
+     },
+     {
+      "name": "No date",
+      "slug": "no-date",
+      "shown": 3,
+      "rows": [
+       ["t32", 0, null],
+       ["t31", 0, null],
+       ["t17", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Tasks (built-in): grouped by list",
+   "builtin": "tasks",
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 24,
+    "count": "24 tasks",
+    "sections": [
+     {
+      "name": "Inbox",
+      "slug": "inbox",
+      "shown": 12,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t20", 0, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 7,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t16", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     },
+     {
+      "name": "Coffee",
+      "slug": "coffee",
+      "shown": 1,
+      "rows": [
+       ["t06", 0, null]
+      ]
+     },
+     {
+      "name": "Housekeeper",
+      "slug": "housekeeper",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     },
+     {
+      "name": "Noisedose",
+      "slug": "noisedose",
+      "shown": 2,
+      "rows": [
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     },
+     {
+      "name": "Pets",
+      "slug": "pets",
+      "shown": 1,
+      "rows": [
+       ["t05", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Tasks, Show done: is:any replaces is:active",
+   "builtin": "tasks",
+   "typed": "is:any",
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 32,
+    "count": "32 tasks",
+    "sections": [
+     {
+      "name": "Inbox",
+      "slug": "inbox",
+      "shown": 16,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t20", 0, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null],
+       ["t13", 0, null],
+       ["t29", 0, null],
+       ["t30", 0, null]
+      ]
+     },
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 11,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t19", 1, null],
+       ["t12", 0, null]
+      ]
+     },
+     {
+      "name": "Coffee",
+      "slug": "coffee",
+      "shown": 1,
+      "rows": [
+       ["t06", 0, null]
+      ]
+     },
+     {
+      "name": "Housekeeper",
+      "slug": "housekeeper",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     },
+     {
+      "name": "Noisedose",
+      "slug": "noisedose",
+      "shown": 2,
+      "rows": [
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     },
+     {
+      "name": "Pets",
+      "slug": "pets",
+      "shown": 1,
+      "rows": [
+       ["t05", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Tasks, Snoozed: is:hidden replaces is:active",
+   "builtin": "tasks",
+   "typed": "is:hidden",
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 5,
+    "count": "5 tasks",
+    "sections": [
+     {
+      "name": "Inbox",
+      "slug": "inbox",
+      "shown": 3,
+      "rows": [
+       ["t25", 0, null],
+       ["t36", 0, null],
+       ["t37", 1, null]
+      ]
+     },
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 2,
+      "rows": [
+       ["t33", 0, null],
+       ["t11", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Tasks on one list keeps its list header",
+   "builtin": "tasks",
+   "typed": "list:house",
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 7,
+    "count": "7 tasks",
+    "sections": [
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 7,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t16", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Claude (built-in)",
+   "builtin": "claude",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 9,
+    "count": "1 needs you, 2 unread, 1 running, 3 queued, 2 finished",
+    "sections": [
+     {
+      "name": "Needs you",
+      "slug": "needs-you",
+      "shown": 1,
+      "rows": [
+       ["t26", 0, null]
+      ]
+     },
+     {
+      "name": "Unread",
+      "slug": "unread",
+      "shown": 2,
+      "rows": [
+       ["t29", 0, null],
+       ["t27", 0, null]
+      ]
+     },
+     {
+      "name": "Running",
+      "slug": "running",
+      "shown": 1,
+      "rows": [
+       ["t23", 0, null]
+      ]
+     },
+     {
+      "name": "Queued",
+      "slug": "queued",
+      "shown": 3,
+      "rows": [
+       ["t08", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null]
+      ]
+     },
+     {
+      "name": "Finished",
+      "slug": "finished",
+      "shown": 2,
+      "rows": [
+       ["t30", 0, null],
+       ["t28", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Claude, Finished focused: uncapped",
+   "builtin": "claude",
+   "section": "finished",
+   "expect": {
+    "group": null,
+    "focused": "finished",
+    "total": 9,
+    "count": "2 tasks",
+    "sections": [
+     {
+      "name": "Finished",
+      "slug": "finished",
+      "shown": 2,
+      "rows": [
+       ["t30", 0, null],
+       ["t28", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Chats (built-in)",
+   "builtin": "chats",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 2,
+    "count": "2 tasks",
+    "sections": [
+     {
+      "name": "Chats",
+      "slug": "chats",
+      "shown": 2,
+      "rows": [
+       ["t15", 0, null],
+       ["t35", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Calendar (built-in): grouped by day",
+   "builtin": "calendar",
+   "expect": {
+    "group": "day",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "2026-11-10",
+      "slug": "2026-11-10",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-17",
+      "slug": "2026-11-17",
+      "shown": 1,
+      "rows": [
+       ["t04", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-18",
+      "slug": "2026-11-18",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-19",
+      "slug": "2026-11-19",
+      "shown": 1,
+      "rows": [
+       ["t10", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-20",
+      "slug": "2026-11-20",
+      "shown": 1,
+      "rows": [
+       ["t05", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-23",
+      "slug": "2026-11-23",
+      "shown": 1,
+      "rows": [
+       ["t21", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-30",
+      "slug": "2026-11-30",
+      "shown": 1,
+      "rows": [
+       ["t22", 0, null]
+      ]
+     },
+     {
+      "name": "2026-12-01",
+      "slug": "2026-12-01",
+      "shown": 1,
+      "rows": [
+       ["t06", 0, null]
+      ]
+     },
+     {
+      "name": "2026-12-10",
+      "slug": "2026-12-10",
+      "shown": 1,
+      "rows": [
+       ["t33", 0, null]
+      ]
+     },
+     {
+      "name": "2027-01-02",
+      "slug": "2027-01-02",
+      "shown": 1,
+      "rows": [
+       ["t16", 0, null]
+      ]
+     },
+     {
+      "name": "2027-06-01",
+      "slug": "2027-06-01",
+      "shown": 1,
+      "rows": [
+       ["t20", 0, null]
+      ]
+     },
+     {
+      "name": "No date",
+      "slug": "no-date",
+      "shown": 16,
+      "rows": [
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Ready (built-in)",
+   "builtin": "ready",
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 9,
+    "count": "9 tasks",
+    "sections": [
+     {
+      "name": "Inbox",
+      "slug": "inbox",
+      "shown": 5,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 4,
+      "rows": [
+       ["t04", 0, null],
+       ["t16", 0, null],
+       ["t02", 0, "Clean toilets"],
+       ["t18", 0, "Small trash cans"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Blocked (built-in)",
+   "builtin": "blocked",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 3,
+    "count": "1 blocked, 2 snoozed",
+    "sections": [
+     {
+      "name": "Blocked",
+      "slug": "blocked",
+      "shown": 1,
+      "rows": [
+       ["t03", 0, "Clean toilets"]
+      ]
+     },
+     {
+      "name": "Snoozed",
+      "slug": "snoozed",
+      "shown": 2,
+      "rows": [
+       ["t11", 0, null],
+       ["t25", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Recently added (built-in)",
+   "builtin": "recent",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 2,
+    "count": "2 tasks",
+    "sections": [
+     {
+      "name": "Recently added",
+      "slug": "recently-added",
+      "shown": 2,
+      "rows": [
+       ["t22", 0, null],
+       ["t29", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "first match: House, then Due",
+   "view": {
+    "sections": [
+     {
+      "name": "House",
+      "query": "list:house",
+      "cap": 0
+     },
+     {
+      "name": "Due",
+      "query": "due:any",
+      "cap": 0
+     }
+    ]
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 16,
+    "count": "9 house, 7 due",
+    "sections": [
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 9,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     },
+     {
+      "name": "Due",
+      "slug": "due",
+      "shown": 7,
+      "rows": [
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t20", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a typed filter narrows every section; empty ones go",
+   "view": {
+    "sections": [
+     {
+      "name": "House",
+      "query": "list:house",
+      "cap": 0
+     },
+     {
+      "name": "Due",
+      "query": "due:any",
+      "cap": 0
+     }
+    ]
+   },
+   "typed": "toilets",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 1,
+    "count": "1 house",
+    "sections": [
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a subtask nests under its parent in the section",
+   "view": {
+    "sections": [
+     {
+      "name": "House",
+      "query": "list:house",
+      "cap": 0
+     }
+    ]
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 9,
+    "count": "9 house",
+    "sections": [
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 9,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a subtask without its parent shows the parent's title",
+   "view": {
+    "sections": [
+     {
+      "name": "Kids",
+      "query": "-is:top list:house",
+      "cap": 0
+     }
+    ]
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 3,
+    "count": "3 kids",
+    "sections": [
+     {
+      "name": "Kids",
+      "slug": "kids",
+      "shown": 3,
+      "rows": [
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t18", 0, "Small trash cans"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cap shows the first rows",
+   "view": {
+    "sections": [
+     {
+      "name": "Inbox things",
+      "query": "list:inbox",
+      "cap": 2
+     },
+     {
+      "name": "Rest",
+      "query": "",
+      "cap": 0
+     }
+    ]
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 27,
+    "count": "13 inbox things, 14 rest",
+    "sections": [
+     {
+      "name": "Inbox things",
+      "slug": "inbox-things",
+      "shown": 2,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t20", 0, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "Rest",
+      "slug": "rest",
+      "shown": 14,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t07", 0, null],
+       ["t05", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the focused section alone, uncapped",
+   "view": {
+    "sections": [
+     {
+      "name": "Inbox things",
+      "query": "list:inbox",
+      "cap": 2
+     },
+     {
+      "name": "Rest",
+      "query": "",
+      "cap": 0
+     }
+    ]
+   },
+   "section": "inbox-things",
+   "expect": {
+    "group": null,
+    "focused": "inbox-things",
+    "total": 27,
+    "count": "13 tasks",
+    "sections": [
+     {
+      "name": "Inbox things",
+      "slug": "inbox-things",
+      "shown": 13,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t20", 0, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group list, lists given in their order",
+   "view": {
+    "group": "list"
+   },
+   "lists": [
+    "house",
+    "inbox"
+   ],
+   "expect": {
+    "group": "list",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "House",
+      "slug": "house",
+      "shown": 9,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     },
+     {
+      "name": "Inbox",
+      "slug": "inbox",
+      "shown": 13,
+      "rows": [
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t20", 0, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "Coffee",
+      "slug": "coffee",
+      "shown": 1,
+      "rows": [
+       ["t06", 0, null]
+      ]
+     },
+     {
+      "name": "Housekeeper",
+      "slug": "housekeeper",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     },
+     {
+      "name": "Noisedose",
+      "slug": "noisedose",
+      "shown": 2,
+      "rows": [
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     },
+     {
+      "name": "Pets",
+      "slug": "pets",
+      "shown": 1,
+      "rows": [
+       ["t05", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group list narrowed to one list groups by status",
+   "view": {
+    "query": "list:house",
+    "group": "list"
+   },
+   "expect": {
+    "group": "status",
+    "focused": null,
+    "total": 9,
+    "count": "9 tasks",
+    "sections": [
+     {
+      "name": "Blocked",
+      "slug": "blocked",
+      "shown": 1,
+      "rows": [
+       ["t03", 0, "Clean toilets"]
+      ]
+     },
+     {
+      "name": "Snoozed",
+      "slug": "snoozed",
+      "shown": 1,
+      "rows": [
+       ["t11", 0, null]
+      ]
+     },
+     {
+      "name": "Open",
+      "slug": "open",
+      "shown": 7,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group status",
+   "view": {
+    "query": "is:any",
+    "group": "status"
+   },
+   "expect": {
+    "group": "status",
+    "focused": null,
+    "total": 32,
+    "count": "32 tasks",
+    "sections": [
+     {
+      "name": "Needs you",
+      "slug": "needs-you",
+      "shown": 1,
+      "rows": [
+       ["t26", 0, null]
+      ]
+     },
+     {
+      "name": "Running",
+      "slug": "running",
+      "shown": 1,
+      "rows": [
+       ["t23", 0, null]
+      ]
+     },
+     {
+      "name": "Queued",
+      "slug": "queued",
+      "shown": 3,
+      "rows": [
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t08", 0, null]
+      ]
+     },
+     {
+      "name": "Blocked",
+      "slug": "blocked",
+      "shown": 1,
+      "rows": [
+       ["t03", 0, "Clean toilets"]
+      ]
+     },
+     {
+      "name": "Snoozed",
+      "slug": "snoozed",
+      "shown": 1,
+      "rows": [
+       ["t11", 0, null]
+      ]
+     },
+     {
+      "name": "Open",
+      "slug": "open",
+      "shown": 20,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t04", 0, null],
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t20", 0, null],
+       ["t09", 0, "Polish widgets"],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null],
+       ["t34", 0, "Fix tests"]
+      ]
+     },
+     {
+      "name": "Done",
+      "slug": "done",
+      "shown": 5,
+      "rows": [
+       ["t12", 0, null],
+       ["t13", 0, null],
+       ["t19", 0, "Small trash cans"],
+       ["t29", 0, null],
+       ["t30", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group due",
+   "view": {
+    "group": "due"
+   },
+   "expect": {
+    "group": "due",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "Overdue",
+      "slug": "overdue",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "Today",
+      "slug": "today",
+      "shown": 1,
+      "rows": [
+       ["t04", 0, null]
+      ]
+     },
+     {
+      "name": "Next 7 days",
+      "slug": "next-7-days",
+      "shown": 4,
+      "rows": [
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null]
+      ]
+     },
+     {
+      "name": "Later",
+      "slug": "later",
+      "shown": 5,
+      "rows": [
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t20", 0, null]
+      ]
+     },
+     {
+      "name": "No date",
+      "slug": "no-date",
+      "shown": 16,
+      "rows": [
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group who",
+   "view": {
+    "group": "who"
+   },
+   "expect": {
+    "group": "who",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "Me",
+      "slug": "me",
+      "shown": 17,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t20", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "Claude",
+      "slug": "claude",
+      "shown": 9,
+      "rows": [
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     },
+     {
+      "name": "Housekeeper",
+      "slug": "housekeeper",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group priority",
+   "view": {
+    "group": "priority"
+   },
+   "expect": {
+    "group": "priority",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "Important",
+      "slug": "important",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "Normal",
+      "slug": "normal",
+      "shown": 25,
+      "rows": [
+       ["t04", 0, null],
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t20", 0, null],
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t09", 0, "Polish widgets"],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "Someday",
+      "slug": "someday",
+      "shown": 1,
+      "rows": [
+       ["t08", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group tag",
+   "view": {
+    "group": "tag"
+   },
+   "expect": {
+    "group": "tag",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "#fun",
+      "slug": "fun",
+      "shown": 1,
+      "rows": [
+       ["t03", 0, "Clean toilets"]
+      ]
+     },
+     {
+      "name": "#needs-alex",
+      "slug": "needs-alex",
+      "shown": 2,
+      "rows": [
+       ["t26", 0, null],
+       ["t34", 1, null]
+      ]
+     },
+     {
+      "name": "#phone",
+      "slug": "phone",
+      "shown": 1,
+      "rows": [
+       ["t31", 0, null]
+      ]
+     },
+     {
+      "name": "#upkeep",
+      "slug": "upkeep",
+      "shown": 3,
+      "rows": [
+       ["t05", 0, null],
+       ["t06", 0, null],
+       ["t20", 0, null]
+      ]
+     },
+     {
+      "name": "#watch",
+      "slug": "watch",
+      "shown": 1,
+      "rows": [
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "No tag",
+      "slug": "no-tag",
+      "shown": 19,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t04", 0, null],
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "group day",
+   "view": {
+    "group": "day"
+   },
+   "expect": {
+    "group": "day",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "2026-11-10",
+      "slug": "2026-11-10",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-17",
+      "slug": "2026-11-17",
+      "shown": 1,
+      "rows": [
+       ["t04", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-18",
+      "slug": "2026-11-18",
+      "shown": 1,
+      "rows": [
+       ["t07", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-19",
+      "slug": "2026-11-19",
+      "shown": 1,
+      "rows": [
+       ["t10", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-20",
+      "slug": "2026-11-20",
+      "shown": 1,
+      "rows": [
+       ["t05", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-23",
+      "slug": "2026-11-23",
+      "shown": 1,
+      "rows": [
+       ["t21", 0, null]
+      ]
+     },
+     {
+      "name": "2026-11-30",
+      "slug": "2026-11-30",
+      "shown": 1,
+      "rows": [
+       ["t22", 0, null]
+      ]
+     },
+     {
+      "name": "2026-12-01",
+      "slug": "2026-12-01",
+      "shown": 1,
+      "rows": [
+       ["t06", 0, null]
+      ]
+     },
+     {
+      "name": "2026-12-10",
+      "slug": "2026-12-10",
+      "shown": 1,
+      "rows": [
+       ["t33", 0, null]
+      ]
+     },
+     {
+      "name": "2027-01-02",
+      "slug": "2027-01-02",
+      "shown": 1,
+      "rows": [
+       ["t16", 0, null]
+      ]
+     },
+     {
+      "name": "2027-06-01",
+      "slug": "2027-06-01",
+      "shown": 1,
+      "rows": [
+       ["t20", 0, null]
+      ]
+     },
+     {
+      "name": "No date",
+      "slug": "no-date",
+      "shown": 16,
+      "rows": [
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null],
+       ["t08", 0, null],
+       ["t09", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the address's group over the record's",
+   "view": {
+    "group": "list"
+   },
+   "group": "priority",
+   "expect": {
+    "group": "priority",
+    "focused": null,
+    "total": 27,
+    "count": "27 tasks",
+    "sections": [
+     {
+      "name": "Important",
+      "slug": "important",
+      "shown": 1,
+      "rows": [
+       ["t01", 0, null]
+      ]
+     },
+     {
+      "name": "Normal",
+      "slug": "normal",
+      "shown": 25,
+      "rows": [
+       ["t04", 0, null],
+       ["t07", 0, null],
+       ["t10", 0, null],
+       ["t05", 0, null],
+       ["t21", 0, null],
+       ["t22", 0, null],
+       ["t06", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t20", 0, null],
+       ["t02", 0, "Clean toilets"],
+       ["t03", 0, "Clean toilets"],
+       ["t09", 0, "Polish widgets"],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null],
+       ["t23", 0, null],
+       ["t24", 0, null],
+       ["t25", 0, null],
+       ["t26", 0, null],
+       ["t34", 1, null],
+       ["t27", 0, null],
+       ["t28", 0, null],
+       ["t31", 0, null],
+       ["t32", 0, null]
+      ]
+     },
+     {
+      "name": "Someday",
+      "slug": "someday",
+      "shown": 1,
+      "rows": [
+       ["t08", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "no group, no sections: one section named after the view",
+   "view": {
+    "query": "list:house"
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 9,
+    "count": "9 tasks",
+    "sections": [
+     {
+      "name": "ZZ",
+      "slug": "zz",
+      "shown": 9,
+      "rows": [
+       ["t01", 0, null],
+       ["t02", 1, null],
+       ["t03", 1, null],
+       ["t04", 0, null],
+       ["t33", 0, null],
+       ["t16", 0, null],
+       ["t11", 0, null],
+       ["t17", 0, null],
+       ["t18", 1, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a snoozed section comes back soonest first",
+   "view": {
+    "sections": [
+     {
+      "name": "Later",
+      "query": "is:snoozed",
+      "cap": 0
+     }
+    ]
+   },
+   "typed": "is:hidden",
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 2,
+    "count": "2 later",
+    "sections": [
+     {
+      "name": "Later",
+      "slug": "later",
+      "shown": 2,
+      "rows": [
+       ["t11", 0, null],
+       ["t25", 0, null]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "nothing matches: no sections",
+   "view": {
+    "sections": [
+     {
+      "name": "None",
+      "query": "zzzz",
+      "cap": 0
+     }
+    ]
+   },
+   "expect": {
+    "group": null,
+    "focused": null,
+    "total": 0,
+    "count": "nothing",
+    "sections": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=magic to-do: daily snapshot of the task data (todo-snapshot)
+
+[Service]
+Type=oneshot
+Environment=MAGICTODO_DATA=%h/gdrive/life/personal/magic-todo/data
+ExecStart=%h/gdrive/life/personal/magic-todo/bin/todo-snapshot

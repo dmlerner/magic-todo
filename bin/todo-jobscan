@@ -1,0 +1,5 @@
+#!/bin/sh
+# todo-jobscan: orphans and the unregistered scan (magictodo/jobscan.py, MTD-m02tkj); hourly by todo-jobscan.timer.
+#   todo-jobscan [--dry-run]   --dry-run prints without writing the lists
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.jobscan "$@"

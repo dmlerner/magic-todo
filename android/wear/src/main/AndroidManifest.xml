@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Hold to talk in Chat with Claude (the walkie-talkie). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="To-do"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault">
+
+        <!-- Works without the phone app being opened; the phone is only needed to reach the server. -->
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
+
+        <!-- Launcher icon: the list on the wrist (needs you, due, running/finished). -->
+        <activity android:name=".ListActivity" android:exported="true" android:label="To-do" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Two rows: default target and countdown. Reached from the bottom of the list. -->
+        <activity android:name=".SettingsActivity" android:exported="true" android:label="To-do settings" />
+
+        <!-- Chat with Claude: the chats list and a thread, drawn from the glance's `chats`. -->
+        <activity android:name=".ChatActivity" android:exported="true" android:label="Chat with Claude" android:launchMode="singleTop" />
+
+        <!-- Voice input at once, then the confirm screen. Complication and tile start it. -->
+        <activity
+            android:name=".CaptureActivity"
+            android:exported="true"
+            android:label="Add to-do"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true" />
+
+        <!-- The phone deleting /captures/<op> means the server has it: the watch forgets its copy. -->
+        <service android:name=".WatchListener" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/captures/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/glance" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:path="/voice-result" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".AddTileService"
+            android:exported="true"
+            android:label="Add to-do"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/tile_preview" />
+        </service>
+
+        <!-- Chat with Claude: the newest chat, Talk, Type, Chats (todo wadh). -->
+        <service
+            android:name=".ChatTileService"
+            android:exported="true"
+            android:label="Chat with Claude"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/chat_tile_preview" />
+        </service>
+
+        <!-- App updated or watch rebooted: ask the face for fresh complication data (it can stay blank otherwise). -->
+        <receiver android:name=".SurfaceRefreshReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".AddComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_plus"
+            android:label="Add to-do"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,MONOCHROMATIC_IMAGE,SMALL_IMAGE" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+        </service>
+    </application>
+</manifest>

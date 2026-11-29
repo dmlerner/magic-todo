@@ -1,0 +1,8 @@
+#!/bin/sh
+# todo-jobs: the Claude jobs health poller and trigger pass (no AI calls). See magictodo/jobhealth.py,
+# magictodo/jobtrig.py, magictodo/jobtimer.py, README "Jobs".
+#   todo-jobs poll [--dry-run]   one pass: states, dependencies, push, triggers, timer sync, heartbeat
+#   todo-jobs poll --dry-run JOB ... [--since 30d]   what would fire for those jobs; changes nothing
+#   todo-jobs status             the last pass's health.json, printed
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec "$root/venv/bin/python" -m magictodo.jobhealth "$@"
